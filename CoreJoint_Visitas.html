@@ -1757,9 +1757,9 @@ function acessoBloqueado(){
 }
 function avisoCorte(){
   var a=document.getElementById('aviso-corte'); if(!a) return;
-  if(passouCorte()){ a.style.display='block'; a.textContent='Esta aplicação foi encerrada para CROP e GOPs a 1 de dezembro de 2026.'; }
+  
 }
-setInterval(function(){ if(CU && acessoBloqueado()){ try{ alert('Esta aplicação foi encerrada para CROP e GOPs.'); }catch(e){} location.reload(); } },60000);
+setInterval(function(){ if(CU && acessoBloqueado()){ try{ alert('Erro'); }catch(e){} location.reload(); } },60000);
 document.addEventListener('DOMContentLoaded',avisoCorte);
 
 async function doLogin(){
@@ -1802,7 +1802,7 @@ async function doLogin(){
     err.textContent='Selecione o seu perfil.'; err.style.display='block'; return;
   }
 
-  if(acessoBloqueado()){ CU=null; err.textContent='Esta aplicação foi encerrada para CROP e GOPs a 1 de dezembro.'; err.style.display='block'; kpClear(); return; }
+  if(acessoBloqueado()){ CU=null; err.textContent='Erro'; err.style.display='block'; kpClear(); return; }
   el('LS').style.display='none'; el('HD').style.display='flex'; el('NV').style.display='block'; el('MN').style.display='block';
   const tag=el('h-rtag');
   tag.textContent = CU.role==='crop' ? ('CROP '+(CU.region==='norte'?'Norte':'Sul')) : GOP_NAMES[CU.gopId];
