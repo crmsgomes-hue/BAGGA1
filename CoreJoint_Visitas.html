@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>CoreJoint · Visitas GOP (v10)</title>
+<title>CoreJoint · Visitas GOP (v11)</title>
 <link rel="manifest" href="manifest-visitas.json">
 <meta name="theme-color" content="#C1622D">
 <link rel="apple-touch-icon" href="icon-192-visitas.png">
@@ -29,6 +29,7 @@
 <div id="LS">
   <div class="logo">CoreJoint</div>
   <div class="logo-s">Visitas GOP · Bagga</div>
+  <div id="aviso-corte" style="display:none;margin:12px 16px;padding:12px;border-radius:10px;background:#fdecec;color:#9b1c1c;font-size:.85rem;text-align:center"></div>
   <div class="lc">
 
     <!-- FASE 0: Norte ou Sul -->
@@ -1744,6 +1745,23 @@ function setFails(id, n){ try{ localStorage.setItem(getFailKey(id), String(n)); 
 function isLocked(id){ return getFails(id) >= 5; }
 function resetFails(id){ setFails(id, 0); }
 
+// ── ENCERRAMENTO PARA CROP/GOPs (a partir de 01/12/2026) ──
+// Depois desta data só entram os perfis em ACESSO_APOS_CORTE. Nada é apagado.
+var CORTE_ISO='2026-12-01T00:00:00Z';              // 00:00 em Lisboa (UTC+0 em dezembro)
+var ACESSO_APOS_CORTE=['joao_martinho','cristina_gomes'];
+function passouCorte(){ return Date.now() >= new Date(CORTE_ISO).getTime(); }
+function acessoBloqueado(){
+  if(!passouCorte() || !CU) return false;
+  if(CU._master) return true;                         // PIN da CROP a entrar como GOP
+  return !(CU.role==='gop' && ACESSO_APOS_CORTE.indexOf(CU.gopId)>=0);
+}
+function avisoCorte(){
+  var a=document.getElementById('aviso-corte'); if(!a) return;
+  if(passouCorte()){ a.style.display='block'; a.textContent='Esta aplicação foi encerrada para CROP e GOPs a 1 de dezembro de 2026.'; }
+}
+setInterval(function(){ if(CU && acessoBloqueado()){ try{ alert('Esta aplicação foi encerrada para CROP e GOPs.'); }catch(e){} location.reload(); } },60000);
+document.addEventListener('DOMContentLoaded',avisoCorte);
+
 async function doLogin(){
   const pin=val('l-pin'),err=el('l-err');err.style.display='none';
 
@@ -1764,7 +1782,7 @@ async function doLogin(){
     if(pin===pinMasterRegiao){
       // Verificar que o PIN master corresponde à região do GOP seleccionado
       resetFails(_loginGopId);
-      CU={role:'gop', gopId:_loginGopId, store:null, region:gopRegion(_loginGopId)};
+      CU={role:'gop', gopId:_loginGopId, store:null, region:gopRegion(_loginGopId), _master:true};
       STORES = GOP_STORES[_loginGopId];
     } else {
       if(isLocked(_loginGopId)){
@@ -1784,6 +1802,7 @@ async function doLogin(){
     err.textContent='Selecione o seu perfil.'; err.style.display='block'; return;
   }
 
+  if(acessoBloqueado()){ CU=null; err.textContent='Esta aplicação foi encerrada para CROP e GOPs a 1 de dezembro.'; err.style.display='block'; kpClear(); return; }
   el('LS').style.display='none'; el('HD').style.display='flex'; el('NV').style.display='block'; el('MN').style.display='block';
   const tag=el('h-rtag');
   tag.textContent = CU.role==='crop' ? ('CROP '+(CU.region==='norte'?'Norte':'Sul')) : GOP_NAMES[CU.gopId];
