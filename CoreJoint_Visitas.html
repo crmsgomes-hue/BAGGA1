@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>CoreJoint · Visitas GOP (v12)</title>
+<title>CoreJoint · Visitas GOP (v13)</title>
 <link rel="manifest" href="manifest-visitas.json">
 <meta name="theme-color" content="#C1622D">
 <link rel="apple-touch-icon" href="icon-192-visitas.png">
@@ -1747,7 +1747,7 @@ function resetFails(id){ setFails(id, 0); }
 
 // ── ENCERRAMENTO PARA CROP/GOPs (a partir de 01/12/2026) ──
 // Depois desta data só entram os perfis em ACESSO_APOS_CORTE. Nada é apagado.
-var CORTE_ISO='2026-12-01T00:00:00Z';              // 00:00 em Lisboa (UTC+0 em dezembro)
+var CORTE_ISO='2026-12-03T22:00:00Z';              // acesso reaberto até às 22:00 de 03/12/2026 (Lisboa = UTC+0)
 var ACESSO_APOS_CORTE=['joao_martinho','cristina_gomes'];
 function passouCorte(){ return Date.now() >= new Date(CORTE_ISO).getTime(); }
 function acessoBloqueado(){
