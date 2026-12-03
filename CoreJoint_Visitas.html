@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>CoreJoint · Visitas GOP (v11)</title>
+<title>CoreJoint · Visitas GOP (v12)</title>
 <link rel="manifest" href="manifest-visitas.json">
 <meta name="theme-color" content="#C1622D">
 <link rel="apple-touch-icon" href="icon-192-visitas.png">
@@ -1755,11 +1755,20 @@ function acessoBloqueado(){
   if(CU._master) return true;                         // PIN da CROP a entrar como GOP
   return !(CU.role==='gop' && ACESSO_APOS_CORTE.indexOf(CU.gopId)>=0);
 }
+function registarBloqueio(origem){
+  try{
+    var perfil=(CU&&(CU.role==='crop'?('CROP '+(CU.region||'')):(GOP_NAMES[CU.gopId]||CU.gopId)))||_loginGopId||'';
+    if(CU&&CU._master) perfil+=' (PIN da CROP)';
+    fetch(SB+'/rest/v1/cj_acessos_bloqueados',{method:'POST',keepalive:true,
+      headers:{'apikey':SK,'Authorization':'Bearer '+SK,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({perfil:perfil,origem:origem,dispositivo:String(navigator.userAgent||'').slice(0,160)})}).catch(function(){});
+  }catch(e){}
+}
 function avisoCorte(){
   var a=document.getElementById('aviso-corte'); if(!a) return;
   
 }
-setInterval(function(){ if(CU && acessoBloqueado()){ try{ alert('Erro'); }catch(e){} location.reload(); } },60000);
+setInterval(function(){ if(CU && acessoBloqueado()){ registarBloqueio('sessao aberta'); try{ alert('Erro'); }catch(e){} setTimeout(function(){location.reload();},400); } },60000);
 document.addEventListener('DOMContentLoaded',avisoCorte);
 
 async function doLogin(){
@@ -1802,7 +1811,7 @@ async function doLogin(){
     err.textContent='Selecione o seu perfil.'; err.style.display='block'; return;
   }
 
-  if(acessoBloqueado()){ CU=null; err.textContent='Erro'; err.style.display='block'; kpClear(); return; }
+  if(acessoBloqueado()){ registarBloqueio('login'); CU=null; err.textContent='Erro'; err.style.display='block'; kpClear(); return; }
   el('LS').style.display='none'; el('HD').style.display='flex'; el('NV').style.display='block'; el('MN').style.display='block';
   const tag=el('h-rtag');
   tag.textContent = CU.role==='crop' ? ('CROP '+(CU.region==='norte'?'Norte':'Sul')) : GOP_NAMES[CU.gopId];
