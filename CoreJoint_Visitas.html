@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>CoreJoint · Visitas GOP (v15)</title>
+<title>CoreJoint · Visitas GOP (v16)</title>
 <link rel="manifest" href="manifest-visitas.json">
 <meta name="theme-color" content="#C1622D">
 <link rel="apple-touch-icon" href="icon-192-visitas.png">
@@ -3852,7 +3852,7 @@ var _expEstado = '';
 var _expOcupado = false;
 
 function podeExportar(){
-  return !!(CU && (CU.role==='gop' && CU.gopId==='joao_martinho'));
+  return !!(CU && CU.role==='gop' && (CU.gopId==='joao_martinho' || CU.gopId==='cristina_gomes'));
 }
 
 function _expBox(){
