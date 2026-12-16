@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>CoreJoint · Visitas GOP (v16)</title>
+<title>CoreJoint · Visitas GOP (v17)</title>
 <link rel="manifest" href="manifest-visitas.json">
 <meta name="theme-color" content="#C1622D">
 <link rel="apple-touch-icon" href="icon-192-visitas.png">
@@ -1753,6 +1753,7 @@ function passouCorte(){ return Date.now() >= new Date(CORTE_ISO).getTime(); }
 function acessoBloqueado(){
   if(!passouCorte() || !CU) return false;
   if(CU._master) return true;                         // PIN da CROP a entrar como GOP
+  if(CU.role==='crop') return false;                  // CROP Sul/Norte com o seu próprio PIN: acesso reaberto
   return !(CU.role==='gop' && ACESSO_APOS_CORTE.indexOf(CU.gopId)>=0);
 }
 function registarBloqueio(origem){
